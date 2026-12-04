@@ -51,8 +51,8 @@ PDF para a oficina.
    1. Expandir as peças pela quantidade (ex.: 3 × 500 vira 500, 500, 500).
    2. Ordenar as peças da maior para a menor.
    3. Para cada peça, tentar colocá-la na **primeira** barra da lista onde ela
-      ainda cabe. A lista de barras começa com as **sobras** (ver decisão D1)
-      e, depois delas, as barras novas já abertas.
+      ainda cabe. A lista de barras começa com as **sobras**, da menor para a
+      maior (decisão D1), e, depois delas, as barras novas já abertas.
    4. Se não couber em nenhuma, **abrir uma barra nova**.
    5. Se a peça não couber nem numa barra nova vazia (nem em nenhuma sobra
       vazia), ela vai para a lista de **peças não alocadas**, com mensagem de
@@ -114,15 +114,15 @@ função não listada aqui.
    entram nela; senão, cria uma aba nova com esse nome.
 7. (Depois) Macro VBA do SolidWorks que exporta esse CSV.
 
-## 10. Decisões a confirmar
-- **D1 — Ordem das sobras:** proposta: ordenar as sobras da **menor para a
-  maior**. Assim, cada peça grande vai para a menor sobra em que cabe, e as
-  sobras grandes ficam livres para peças grandes. (Alternativa: usar na ordem
-  em que foram digitadas.)
+## 10. Decisões tomadas
+- **D1 — Ordem das sobras:** as sobras são testadas da **menor para a
+  maior**. Assim, cada peça vai para a menor sobra em que cabe, e as sobras
+  grandes ficam livres para peças grandes.
+- **D3 — Comparação de nomes de perfil** (importação CSV, etapa 6): ignora
+  maiúsculas/minúsculas e espaços nas pontas ("tubo 20x20" = "Tubo 20x20 ").
+- **D4 — Barra nova padrão:** cada aba nova começa com 6000 mm preenchido
+  (editável).
+
+## 11. Decisões a confirmar
 - **D2 — Kerf na última peça:** a regra pede kerf em toda peça, inclusive a
   última da barra (fica a favor da segurança). Proposta: manter assim.
-- **D3 — Comparação de nomes de perfil** (importação CSV, etapa 6): ignorar
-  maiúsculas/minúsculas e espaços nas pontas ("tubo 20x20" = "Tubo 20x20 ")?
-  Proposta: sim.
-- **D4 — Barra nova padrão:** cada aba nova começa com 6000 mm preenchido
-  (editável)? Proposta: sim.
