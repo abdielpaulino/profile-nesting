@@ -122,7 +122,6 @@ função não listada aqui.
   maiúsculas/minúsculas e espaços nas pontas ("tubo 20x20" = "Tubo 20x20 ").
 - **D4 — Barra nova padrão:** cada aba nova começa com 6000 mm preenchido
   (editável).
-
-## 11. Decisões a confirmar
-- **D2 — Kerf na última peça:** a regra pede kerf em toda peça, inclusive a
-  última da barra (fica a favor da segurança). Proposta: manter assim.
+- **D2 — Kerf na última peça:** o kerf é descontado em **toda** peça,
+  inclusive na última da barra. É mais simples e fica a favor da segurança:
+  o programa nunca promete uma peça que não cabe.
