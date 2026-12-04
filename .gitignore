@@ -1,0 +1,19 @@
+# Ambiente virtual do Python
+.venv/
+venv/
+
+# Arquivos temporários do Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Saídas do PyInstaller
+build/
+dist/
+*.spec
+
+# Configurações do editor
+.vscode/
+
+# PDFs gerados durante testes
+*.pdf
