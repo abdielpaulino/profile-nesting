@@ -145,7 +145,11 @@ função não listada aqui.
   faixa horizontal, cartões empilhados, botões Calcular/Gerar PDF fixos
   embaixo).
 - `web/ponte.py` faz a conversa entre o JavaScript e o Python, em JSON.
-- Site estático, sem servidor e sem banco de dados: os dados ficam só no
-  navegador e se perdem ao recarregar a página.
+- Site estático, sem servidor e sem banco de dados.
+- Os dados digitados (projeto, kerf, perda, perfis, peças, sobras) ficam
+  guardados no próprio navegador (localStorage) e voltam ao reabrir a página.
+  O resultado não é guardado: é calculado de novo. O botão "Limpar tudo
+  (novo projeto)" apaga tudo.
+- Publicada no GitHub Pages: https://abdielpaulino.github.io/profile-nesting/
 - Precisa de internet para baixar o Pyodide e o reportlab (versões fixas).
   Para usar sem internet, usar o programa de PC (.exe).

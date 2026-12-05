@@ -76,6 +76,11 @@ input[type="text"]:focus { outline: 2px solid #FDBA74; border-color: var(--desta
   color: var(--texto);
   font-weight: 400;
 }
+.link-limpar {
+  border: none; background: none; padding: 4px;
+  color: var(--texto-fraco); font-size: 12px; text-decoration: underline;
+}
+.link-limpar:hover { color: var(--erro); }
 .discreto { background: var(--branco); color: var(--texto-fraco); border-color: var(--borda); font-weight: 400; }
 .discreto:hover { background: #FEE2E2; }
 .x {

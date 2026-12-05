@@ -26,6 +26,10 @@ const ARQUIVOS_PYTHON = ["../nesting.py", "../relatorio_pdf.py", "../importar_cs
 
 const BARRA_NOVA_PADRAO = "6000";   // decisão D4 da especificação
 
+// Nome da "gaveta" onde os dados ficam guardados no navegador (ver salvar()).
+// O ".v1" permite mudar o formato no futuro sem confundir com dados antigos.
+const CHAVE_SALVAMENTO = "planoDeCorte.v1";
+
 // ---------------------------------------------------------------------------
 // Estado: todos os dados que o usuário digitou.
 // ---------------------------------------------------------------------------
@@ -109,6 +113,7 @@ function selecionar(perfil) {
   estado.selecionado = perfil;
   desenharLista();
   desenharPainel();
+  salvar();
 }
 
 function excluirPerfil(perfil) {
@@ -134,6 +139,70 @@ function dadosMudaram(perfil) {
   perfil.resultado = null;
   perfil.mensagem = "Clique em Calcular para ver o plano deste perfil.";
   desenharLista();
+  salvar();
+}
+
+// ===========================================================================
+// Guardar os dados no aparelho
+// ===========================================================================
+//
+// O "localStorage" é um pequeno espaço que cada site tem dentro do navegador.
+// Ele guarda TEXTO e não se apaga ao fechar a página ou recarregar. Os dados
+// ficam só neste aparelho e neste navegador: nada vai para a internet.
+// Guardamos só o que o usuário digitou; o resultado é calculado de novo.
+
+function salvar() {
+  const dados = {
+    projeto: $("projeto").value,
+    kerf: $("kerf").value,
+    perda: $("perda").value,
+    contador: estado.contador,
+    selecionado: estado.perfis.indexOf(estado.selecionado),
+    perfis: estado.perfis.map((p) => ({
+      nome: p.nome, barra: p.barra, pecas: p.pecas, sobras: p.sobras,
+    })),
+  };
+  try {
+    localStorage.setItem(CHAVE_SALVAMENTO, JSON.stringify(dados));
+  } catch (erro) {
+    // Pode falhar em modo anônimo ou sem espaço: o programa continua funcionando.
+    console.warn("Não foi possível guardar os dados:", erro);
+  }
+}
+
+/** Recupera os dados guardados. Devolve true se havia algo guardado. */
+function recuperar() {
+  let dados;
+  try {
+    dados = JSON.parse(localStorage.getItem(CHAVE_SALVAMENTO));
+  } catch (erro) {
+    return false;   // dados estragados: começa do zero
+  }
+  if (!dados || !Array.isArray(dados.perfis) || dados.perfis.length === 0) return false;
+
+  $("projeto").value = dados.projeto || "";
+  $("kerf").value = dados.kerf ?? "3";     // "??" = use "3" se não existir
+  $("perda").value = dados.perda ?? "0";
+  estado.contador = dados.contador || 0;
+  for (const salvo of dados.perfis) {
+    const perfil = novoPerfil(salvo.nome);
+    perfil.barra = salvo.barra;
+    perfil.pecas = salvo.pecas;
+    perfil.sobras = salvo.sobras;
+  }
+  selecionar(estado.perfis[dados.selecionado] || estado.perfis[0]);
+  return true;
+}
+
+/** Botão "Limpar tudo": apaga os dados guardados e começa um projeto novo. */
+function limparTudo() {
+  if (!confirm("Apagar todos os perfis, peças e sobras e começar um projeto novo?")) return;
+  estado.perfis = [];
+  estado.contador = 0;
+  $("projeto").value = "";
+  $("kerf").value = "3";
+  $("perda").value = "0";
+  selecionar(novoPerfil());   // selecionar() já guarda o estado vazio
 }
 
 // ===========================================================================
@@ -288,6 +357,7 @@ function ligarEventosDoPainel() {
     }
     p.nome = novo;
     desenharLista();
+    salvar();
   });
 
   // Barra nova: cada tecla invalida o resultado (sem redesenhar o campo).
@@ -555,8 +625,11 @@ for (const id of ["kerf", "perda"]) {
     desenharResultado();
   });
 }
+$("projeto").addEventListener("input", salvar);
+$("botaoLimpar").addEventListener("click", limparTudo);
 // Ao mudar o tamanho da janela (ou girar o celular), reavalia os textos das peças.
 window.addEventListener("resize", esconderTextosQueNaoCabem);
 
-selecionar(novoPerfil());   // começa com um perfil vazio
+// Recupera os dados da última vez; se não houver, começa com um perfil vazio.
+if (!recuperar()) selecionar(novoPerfil());
 carregarPython();           // carrega o Python em segundo plano

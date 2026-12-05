@@ -129,8 +129,10 @@ em navegadores). Só a tela foi refeita, em HTML/CSS/JavaScript:
 
 Ao abrir a página, o navegador baixa o Pyodide (cerca de 10 MB) e o
 reportlab. Isso demora alguns segundos na primeira vez; depois fica guardado
-no cache do navegador. Os dados digitados ficam só no aparelho: nada é
-enviado para nenhum servidor.
+no cache do navegador. Os dados digitados ficam guardados só no aparelho
+(no `localStorage` do navegador): continuam lá ao fechar ou recarregar a
+página, e nada é enviado para nenhum servidor. Para começar um projeto novo,
+use **Limpar tudo (novo projeto)**, embaixo da lista de perfis.
 
 **Testar no PC** (o arquivo não funciona com dois cliques, porque o navegador
 bloqueia a leitura dos arquivos `.py` fora de um servidor):
@@ -145,7 +147,9 @@ celular, aperte `F12` e clique no ícone de celular (modo de dispositivo).
 **Publicar no GitHub Pages** (grátis, o repositório é público): no GitHub,
 **Settings > Pages > Build and deployment**, em *Source* escolha
 **Deploy from a branch**, selecione o branch e a pasta **/(root)** e salve.
-O site fica em `https://<seu-usuario>.github.io/profile-nesting/`.
+O site fica em <https://abdielpaulino.github.io/profile-nesting/>.
+O arquivo vazio `.nojekyll` avisa o GitHub para publicar os arquivos como
+estão, sem processá-los.
 A cada `git push` nesse branch, o site é atualizado sozinho.
 
 ## Importar CSV
