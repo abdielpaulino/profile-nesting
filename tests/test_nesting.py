@@ -14,7 +14,14 @@ Para rodar, no terminal (na pasta do projeto):
 
 import pytest
 
-from nesting import ORIGEM_NOVA, ORIGEM_SOBRA, calcular_perfil, formatar_mm
+from nesting import (
+    ORIGEM_NOVA,
+    ORIGEM_SOBRA,
+    calcular_perfil,
+    formatar_mm,
+    ler_inteiro,
+    ler_numero,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -254,3 +261,23 @@ def test_entradas_invalidas_dao_erro_claro(barra, sobras, pecas, kerf, perda):
 def test_formatar_mm():
     assert formatar_mm(1500.0) == "1500"
     assert formatar_mm(1250.5) == "1250,5"
+
+
+# ---------------------------------------------------------------------------
+# Leitura de números digitados
+# ---------------------------------------------------------------------------
+def test_ler_numero_aceita_virgula_e_ponto():
+    assert ler_numero("1250,5") == 1250.5
+    assert ler_numero(" 1250.5 ") == 1250.5
+
+
+@pytest.mark.parametrize("texto", ["", "abc", "12,5,3"])
+def test_ler_numero_invalido(texto):
+    with pytest.raises(ValueError):
+        ler_numero(texto, "Kerf")
+
+
+def test_ler_inteiro():
+    assert ler_inteiro("3") == 3
+    with pytest.raises(ValueError):
+        ler_inteiro("2,5", "Quantidade")

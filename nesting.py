@@ -129,7 +129,7 @@ class ResultadoPerfil:
                 f"{self.nome}: a peça de {formatar_mm(peca)} mm não cabe. "
                 f"Com o kerf ela precisa de {formatar_mm(peca + self.kerf)} mm, "
                 f"mas a barra nova só tem {formatar_mm(util_nova)} mm úteis "
-                f"({formatar_mm(self.comprimento_barra_nova)} − "
+                f"({formatar_mm(self.comprimento_barra_nova)} - "
                 f"{formatar_mm(self.perda_fim)} de perda no fim)."
             )
         return mensagens
@@ -147,6 +147,33 @@ def formatar_mm(valor: float) -> str:
         return str(int(valor))
     # :g tira zeros desnecessários no fim (1250.50 -> 1250.5).
     return f"{valor:g}".replace(".", ",")
+
+
+def ler_numero(texto: str, descricao: str = "valor") -> float:
+    """
+    Converte um texto digitado pelo usuário em número.
+    Aceita vírgula ou ponto como separador decimal: "1250,5" e "1250.5"
+    viram 1250.5. Se o texto não for um número, levanta um ValueError com
+    uma mensagem clara, usando a "descricao" para dizer qual campo está errado.
+    """
+    # strip() tira espaços do começo e do fim; replace troca vírgula por ponto,
+    # porque o Python só entende ponto como separador decimal.
+    limpo = str(texto).strip().replace(",", ".")
+    if limpo == "":
+        raise ValueError(f"Preencha o campo: {descricao}.")
+    try:
+        return float(limpo)
+    except ValueError:
+        # Trocamos a mensagem em inglês do Python por uma em português.
+        raise ValueError(f"{descricao}: \"{texto}\" não é um número válido.")
+
+
+def ler_inteiro(texto: str, descricao: str = "valor") -> int:
+    """Igual a ler_numero, mas exige número inteiro (para quantidades)."""
+    numero = ler_numero(texto, descricao)
+    if numero != int(numero):
+        raise ValueError(f"{descricao}: \"{texto}\" deve ser um número inteiro.")
+    return int(numero)
 
 
 def _validar(comprimento_barra_nova, sobras, pecas, kerf, perda_fim):

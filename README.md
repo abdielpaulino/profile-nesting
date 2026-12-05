@@ -6,22 +6,18 @@ barras novas, e gera um relatório em PDF para a oficina.
 
 A especificação completa está em [`docs/especificacao.md`](docs/especificacao.md).
 
-## Estado atual
-
-- [x] Cálculo do plano de corte (`nesting.py`) + testes
-- [ ] Interface (janela)
-- [ ] Relatório PDF
-- [ ] Gerar o .exe
-
 ## Estrutura
 
 | Arquivo | O que faz |
 |---|---|
-| `nesting.py` | O cálculo, sem interface. |
-| `tests/test_nesting.py` | Testes do cálculo (pytest). |
-| `interface.py` | A janela (próxima etapa). |
-| `relatorio_pdf.py` | Gera o PDF (etapa futura). |
-| `main.py` | Ponto de entrada (etapa futura). |
+| `main.py` | Ponto de entrada: abre a janela. É o arquivo que vira `.exe`. |
+| `interface.py` | A janela (CustomTkinter): campos, abas, tabelas e botões. |
+| `nesting.py` | O cálculo do plano de corte (First Fit Decreasing), sem interface. |
+| `relatorio_pdf.py` | Desenha o relatório em PDF (reportlab). |
+| `importar_csv.py` | Lê o CSV `perfil;comprimento;quantidade`. |
+| `tests/` | Testes automáticos (pytest). |
+| `gerar_exe.bat` | Gera o `PlanoDeCorte.exe`. |
+| `macros/ExportarListaCorte.bas` | Macro do SolidWorks que exporta o CSV. |
 
 ## Instalação no Windows (uma vez só)
 
@@ -56,15 +52,28 @@ A especificação completa está em [`docs/especificacao.md`](docs/especificacao
 7. Diga ao VS Code para usar esse ambiente: `Ctrl+Shift+P` →
    **Python: Select Interpreter** → escolha o que tem `.venv`.
 
-## Rodar
-
-Exemplo do cálculo no terminal:
+## Rodar o programa
 
 ```powershell
-python nesting.py
+python main.py
 ```
 
-Testes:
+Ou abra o `main.py` no VS Code e aperte `F5` (ou o botão ▶ no canto).
+
+Como usar:
+
+1. Preencha o projeto/obra, o kerf e a perda no fim (valem para todos os perfis).
+2. Em cada aba, escreva o nome do perfil e o comprimento da barra nova, e
+   adicione as sobras e as peças. Para criar outro perfil, use
+   **+ Adicionar perfil**.
+   - Sobras: dá para digitar várias de uma vez, separadas por `;` ou espaço
+     (`1500; 800`).
+   - Peças: dê dois cliques numa linha (ou use **Editar selecionada**) para
+     alterar; a tecla `Delete` remove a linha selecionada.
+3. **Calcular** mostra o plano embaixo. Peças que não cabem aparecem num aviso.
+4. **Gerar PDF** calcula de novo e pergunta onde salvar o relatório.
+
+## Testes
 
 ```powershell
 python -m pytest
@@ -72,3 +81,65 @@ python -m pytest
 
 Ou pela aba **Testing** (ícone de frasco) do VS Code: configure com
 **pytest** e a pasta `tests`.
+
+## Gerar o .exe
+
+Com o ambiente virtual já criado (seção Instalação), dê dois cliques em
+`gerar_exe.bat` ou rode no terminal:
+
+```powershell
+.\gerar_exe.bat
+```
+
+O script roda os testes e depois o PyInstaller. O programa fica em
+`dist\PlanoDeCorte.exe`: copie só esse arquivo para outros PCs (não precisa
+de Python neles). Ele demora alguns segundos para abrir, porque se
+descompacta antes de iniciar.
+
+Alguns antivírus desconfiam de `.exe` gerados pelo PyInstaller. Se isso
+acontecer, adicione uma exceção para o arquivo.
+
+## Importar CSV
+
+Botão **Importar CSV...**. Formato (a primeira linha é opcional):
+
+```
+perfil;comprimento;quantidade
+Tubo 20x20;1200;3
+Viga W150;2500,5;1
+```
+
+- Se o perfil tiver o mesmo nome de uma aba (sem diferenciar maiúsculas e
+  minúsculas), as peças entram nela. Se não tiver, uma aba nova é criada.
+- Depois de importar, confira o comprimento da barra nova das abas criadas
+  (começam com 6000 mm).
+
+## Macro do SolidWorks (exportar o CSV)
+
+A macro `macros/ExportarListaCorte.bas` lê as listas de corte (peças de
+soldagem/estruturas) da montagem aberta e grava
+`<nome da montagem>_lista_corte.csv` na pasta da montagem.
+
+Instalar (uma vez):
+
+1. No SolidWorks: **Ferramentas > Macro > Nova...**, salve como
+   `ExportarListaCorte.swp` (numa pasta sua, ex.: `Documentos\Macros`).
+2. Abre o editor VBA. No painel da esquerda, clique com o botão direito no
+   projeto → **Importar arquivo...** → escolha `ExportarListaCorte.bas`.
+3. Apague o módulo vazio que o SolidWorks criou (`Module1` ou parecido),
+   salve e feche o editor.
+
+Usar: abra a montagem e rode **Ferramentas > Macro > Executar...** →
+`ExportarListaCorte.swp`. Dá para criar um botão na barra de ferramentas em
+**Ferramentas > Personalizar > Comandos > Macro**.
+
+Observações:
+
+- O nome do perfil vem da propriedade **Description** da lista de corte e o
+  comprimento da propriedade **LENGTH** (em mm). Se no seu SolidWorks os nomes
+  forem outros, edite as constantes `PROPS_PERFIL` e `PROPS_COMPRIMENTO` no
+  começo da macro.
+- Componentes suprimidos ou marcados como "excluir da lista de materiais"
+  são ignorados.
+- Itens da lista de corte sem comprimento (ex.: chapas) são ignorados, e a
+  mensagem final diz quantos foram.

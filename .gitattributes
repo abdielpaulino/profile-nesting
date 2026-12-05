@@ -1,0 +1,5 @@
+# Arquivos do Windows (.bat e macro do SolidWorks) precisam de quebra de
+# linha no padrão do Windows (CRLF).
+*.bat text eol=crlf
+# A macro está em cp1252 (padrão do editor VBA): o Git não deve convertê-la.
+*.bas -text

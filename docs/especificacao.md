@@ -103,25 +103,34 @@ PDF para a oficina.
 Banco de dados, login, estoque de sobras salvo entre usos, qualquer outra
 função não listada aqui.
 
-## 9. Etapas
+## 9. Etapas (todas implementadas)
 1. CLAUDE.md + especificação + aprovação.
 2. Cálculo (`nesting.py`) + testes.
-3. Interface.
-4. PDF.
-5. Gerar .exe.
-6. (Depois) Importar CSV `perfil;comprimento;quantidade` (gerado por macro do
+3. Interface (`interface.py`, `main.py`).
+4. PDF (`relatorio_pdf.py`).
+5. Gerar .exe (`gerar_exe.bat`).
+6. Importar CSV (`importar_csv.py`) `perfil;comprimento;quantidade` (gerado por macro do
    SolidWorks). Se `perfil` for igual ao nome de uma aba existente, as peças
    entram nela; senão, cria uma aba nova com esse nome.
-7. (Depois) Macro VBA do SolidWorks que exporta esse CSV.
+7. Macro VBA do SolidWorks que exporta esse CSV
+   (`macros/ExportarListaCorte.bas`). Perfil = propriedade Description da
+   lista de corte; comprimento = propriedade LENGTH (mm); peças iguais são
+   somadas numa linha.
+
+### 9.1 Detalhes da interface definidos na implementação
+- "Gerar PDF" calcula de novo antes de salvar, para o PDF refletir a tela.
+- Perfis sem peças são ignorados no cálculo e no PDF.
+- Ao importar CSV com o programa recém-aberto, a aba vazia "Perfil 1" é
+  removida.
 
 ## 10. Decisões tomadas
 - **D1 — Ordem das sobras:** as sobras são testadas da **menor para a
   maior**. Assim, cada peça vai para a menor sobra em que cabe, e as sobras
   grandes ficam livres para peças grandes.
+- **D2 — Kerf na última peça:** o kerf é descontado em **toda** peça,
+  inclusive na última da barra. É mais simples e fica a favor da segurança:
+  o programa nunca promete uma peça que não cabe.
 - **D3 — Comparação de nomes de perfil** (importação CSV, etapa 6): ignora
   maiúsculas/minúsculas e espaços nas pontas ("tubo 20x20" = "Tubo 20x20 ").
 - **D4 — Barra nova padrão:** cada aba nova começa com 6000 mm preenchido
   (editável).
-- **D2 — Kerf na última peça:** o kerf é descontado em **toda** peça,
-  inclusive na última da barra. É mais simples e fica a favor da segurança:
-  o programa nunca promete uma peça que não cabe.
