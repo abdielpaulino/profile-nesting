@@ -62,16 +62,21 @@ Ou abra o `main.py` no VS Code e aperte `F5` (ou o botão ▶ no canto).
 
 Como usar:
 
-1. Preencha o projeto/obra, o kerf e a perda no fim (valem para todos os perfis).
-2. Em cada aba, escreva o nome do perfil e o comprimento da barra nova, e
-   adicione as sobras e as peças. Para criar outro perfil, use
-   **+ Adicionar perfil**.
-   - Sobras: dá para digitar várias de uma vez, separadas por `;` ou espaço
-     (`1500; 800`).
-   - Peças: dê dois cliques numa linha (ou use **Editar selecionada**) para
-     alterar; a tecla `Delete` remove a linha selecionada.
-3. **Calcular** mostra o plano embaixo. Peças que não cabem aparecem num aviso.
-4. **Gerar PDF** calcula de novo e pergunta onde salvar o relatório.
+1. No cabeçalho, preencha o projeto/obra, o kerf e a perda no fim (valem para
+   todos os perfis).
+2. Na lista **Perfis** (esquerda), clique num perfil para abri-lo ou em
+   **+ Adicionar perfil** para criar outro. À direita, escreva o nome do
+   perfil e o comprimento da barra nova. O botão **Excluir perfil** remove o
+   perfil aberto.
+3. **Peças**: digite comprimento e quantidade e aperte `Enter` (ou
+   **Adicionar**). Clique numa linha para editá-la (`Enter` salva, `Esc`
+   cancela) e no **×** para removê-la. Quantidade vazia vale 1.
+4. **Sobras disponíveis**: dá para digitar várias de uma vez, separadas por
+   `;` ou espaço (`1500; 800`). O **×** de cada etiqueta remove a sobra.
+5. **Calcular** desenha o plano de cada perfil no cartão **Resultado**. Peças
+   que não cabem aparecem num aviso e em vermelho no resultado. Se você mudar
+   algum dado depois, o resultado daquele perfil é apagado até calcular de novo.
+6. **Gerar PDF** calcula de novo e pergunta onde salvar o relatório.
 
 ## Testes
 
