@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!--
+  index.html — Estrutura da versão web do Plano de Corte.
+
+  Divisão dos arquivos da versão web:
+    index.html  -> a estrutura da página (este arquivo)
+    estilo.css  -> cores, tamanhos e o layout (inclusive no celular)
+    app.js      -> o comportamento: botões, listas, desenho do resultado
+    ponte.py    -> liga a página aos MESMOS arquivos Python do programa de PC
+                   (nesting.py, relatorio_pdf.py, importar_csv.py)
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <!-- Faz a página usar a largura real do celular, sem "zoom" automático. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plano de Corte</title>
+  <link rel="stylesheet" href="estilo.css">
+  <!-- Pyodide: o Python que roda dentro do navegador. -->
+  <script src="https://cdn.jsdelivr.net/npm/pyodide@314.0.8/pyodide.js"></script>
+  <!-- "defer" = roda o app.js depois que a página inteira foi lida. -->
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- ===================== Cabeçalho ===================== -->
+  <header class="topo">
+    <div class="marca">
+      <strong>Plano de Corte</strong>
+      <small>Nesting linear de perfis</small>
+    </div>
+
+    <label class="campo campo-projeto">
+      <span>Projeto / obra</span>
+      <input id="projeto" type="text" placeholder="Nome da obra (vai no relatório)">
+    </label>
+    <label class="campo campo-curto">
+      <span>Corte (kerf) mm</span>
+      <!-- type="text" + inputmode="decimal": aceita vírgula e abre o
+           teclado numérico no celular. -->
+      <input id="kerf" type="text" inputmode="decimal" value="3">
+    </label>
+    <label class="campo campo-curto">
+      <span>Perda no fim mm</span>
+      <input id="perda" type="text" inputmode="decimal" value="0">
+    </label>
+
+    <div class="acoes">
+      <button id="botaoImportar" class="botao contorno-escuro" type="button">↓ Importar CSV</button>
+      <button id="botaoCalcular" class="botao primario" type="button" disabled>Carregando…</button>
+      <button id="botaoPdf" class="botao escuro" type="button" disabled>Gerar PDF</button>
+    </div>
+    <!-- Campo de arquivo escondido: o botão "Importar CSV" clica nele. -->
+    <input id="arquivoCsv" type="file" accept=".csv,text/csv" hidden>
+  </header>
+
+  <!-- Aviso de carregamento / erro do motor de cálculo. -->
+  <div id="aviso" class="aviso">Carregando o motor de cálculo… (só demora na primeira vez)</div>
+
+  <!-- ===================== Corpo ===================== -->
+  <div class="corpo">
+    <aside class="lateral">
+      <div class="rotulo-secao">PERFIS</div>
+      <nav id="listaPerfis" class="lista-perfis"></nav>
+      <button id="botaoNovoPerfil" class="botao tracejado" type="button">+ Adicionar perfil</button>
+    </aside>
+
+    <!-- O conteúdo do perfil selecionado é montado pelo app.js. -->
+    <main id="painel" class="painel"></main>
+  </div>
+
+</body>
+</html>

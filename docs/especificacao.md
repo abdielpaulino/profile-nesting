@@ -134,3 +134,18 @@ função não listada aqui.
   maiúsculas/minúsculas e espaços nas pontas ("tubo 20x20" = "Tubo 20x20 ").
 - **D4 — Barra nova padrão:** cada aba nova começa com 6000 mm preenchido
   (editável).
+
+## 11. Versão web
+- Mesmo cálculo, mesmo PDF e mesma importação de CSV do programa de PC: os
+  arquivos `nesting.py`, `relatorio_pdf.py` e `importar_csv.py` rodam no
+  navegador pelo Pyodide (Python em WebAssembly). Não há código de cálculo
+  duplicado em JavaScript.
+- Só a tela é refeita (`web/index.html`, `web/estilo.css`, `web/app.js`),
+  no mesmo design do programa de PC, adaptada ao celular (lista de perfis em
+  faixa horizontal, cartões empilhados, botões Calcular/Gerar PDF fixos
+  embaixo).
+- `web/ponte.py` faz a conversa entre o JavaScript e o Python, em JSON.
+- Site estático, sem servidor e sem banco de dados: os dados ficam só no
+  navegador e se perdem ao recarregar a página.
+- Precisa de internet para baixar o Pyodide e o reportlab (versões fixas).
+  Para usar sem internet, usar o programa de PC (.exe).

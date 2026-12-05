@@ -1,8 +1,14 @@
 # Plano de Corte de Perfis (Nesting Linear)
 
-Programa para Windows que calcula o plano de corte de perfis metálicos
-(tubos, vigas, cantoneiras, metalons etc.): usa primeiro as sobras e depois
-barras novas, e gera um relatório em PDF para a oficina.
+Calcula o plano de corte de perfis metálicos (tubos, vigas, cantoneiras,
+metalons etc.): usa primeiro as sobras e depois barras novas, e gera um
+relatório em PDF para a oficina.
+
+Tem duas versões, com o mesmo cálculo e o mesmo PDF:
+
+- **Programa de PC (.exe)**: funciona sem internet.
+- **Versão web** (pasta `web/`): abre no navegador do celular ou do PC,
+  precisa de internet.
 
 A especificação completa está em [`docs/especificacao.md`](docs/especificacao.md).
 
@@ -18,6 +24,8 @@ A especificação completa está em [`docs/especificacao.md`](docs/especificacao
 | `tests/` | Testes automáticos (pytest). |
 | `gerar_exe.bat` | Gera o `PlanoDeCorte.exe`. |
 | `macros/ExportarListaCorte.bas` | Macro do SolidWorks que exporta o CSV. |
+| `web/` | Versão web: `index.html`, `estilo.css`, `app.js` e `ponte.py`. |
+| `index.html` | Página inicial do site: redireciona para `web/`. |
 
 ## Instalação no Windows (uma vez só)
 
@@ -103,6 +111,42 @@ descompacta antes de iniciar.
 
 Alguns antivírus desconfiam de `.exe` gerados pelo PyInstaller. Se isso
 acontecer, adicione uma exceção para o arquivo.
+
+## Versão web
+
+A versão web é um site **estático** (só arquivos, sem servidor). O cálculo,
+o PDF e a leitura do CSV são os **mesmos arquivos Python** do programa de PC
+(`nesting.py`, `relatorio_pdf.py`, `importar_csv.py`), executados dentro do
+navegador pelo [Pyodide](https://pyodide.org/) (o Python compilado para rodar
+em navegadores). Só a tela foi refeita, em HTML/CSS/JavaScript:
+
+| Arquivo | O que faz |
+|---|---|
+| `web/index.html` | Estrutura da página. |
+| `web/estilo.css` | Visual, inclusive o layout para celular. |
+| `web/app.js` | Comportamento: perfis, peças, sobras, desenho do resultado. |
+| `web/ponte.py` | Liga o `app.js` aos módulos Python (conversa em JSON). |
+
+Ao abrir a página, o navegador baixa o Pyodide (cerca de 10 MB) e o
+reportlab. Isso demora alguns segundos na primeira vez; depois fica guardado
+no cache do navegador. Os dados digitados ficam só no aparelho: nada é
+enviado para nenhum servidor.
+
+**Testar no PC** (o arquivo não funciona com dois cliques, porque o navegador
+bloqueia a leitura dos arquivos `.py` fora de um servidor):
+
+```powershell
+python -m http.server 8000
+```
+
+Depois abra <http://localhost:8000/web/> no navegador. Para ver como fica no
+celular, aperte `F12` e clique no ícone de celular (modo de dispositivo).
+
+**Publicar no GitHub Pages** (grátis, o repositório é público): no GitHub,
+**Settings > Pages > Build and deployment**, em *Source* escolha
+**Deploy from a branch**, selecione o branch e a pasta **/(root)** e salve.
+O site fica em `https://<seu-usuario>.github.io/profile-nesting/`.
+A cada `git push` nesse branch, o site é atualizado sozinho.
 
 ## Importar CSV
 

@@ -1,0 +1,256 @@
+/*
+  estilo.css — Visual da versão web (mesmas cores do programa de PC).
+
+  As cores ficam em "variáveis" (--nome) no :root. Para mudar uma cor no site
+  inteiro, basta trocar aqui.
+*/
+:root {
+  --fundo: #F3F4F6;
+  --branco: #FFFFFF;
+  --borda: #E5E7EB;
+  --texto: #111827;
+  --texto-fraco: #6B7280;
+  --destaque: #C2410C;
+  --destaque-escuro: #9A3412;
+  --destaque-claro: #FFF1EB;
+  --escura: #1F2937;
+  --verde: #15803D;
+  --erro: #B91C1C;
+  --peca: #DCE3EE;
+  --peca-texto: #334155;
+  --hachura: #CBD5E1;
+  --perda: #94A3B8;
+  --chip: #EEF0F3;
+  --editando: #FFF7ED;
+}
+
+/* box-sizing: border-box faz a largura incluir a borda e o espaçamento
+   interno, o que deixa as contas de tamanho muito mais simples. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: "Segoe UI", Inter, system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 14px;
+}
+
+button { font: inherit; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+
+/* ===================== Campos ===================== */
+.campo { display: flex; flex-direction: column; gap: 3px; }
+.campo > span { font-size: 11px; color: var(--texto-fraco); }
+input[type="text"] {
+  font: inherit;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: var(--branco);
+  color: var(--texto);
+  width: 100%;
+}
+input[type="text"]:focus { outline: 2px solid #FDBA74; border-color: var(--destaque); }
+
+/* ===================== Botões ===================== */
+.botao {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.primario { background: var(--destaque); color: #fff; }
+.primario:hover:not(:disabled) { background: var(--destaque-escuro); }
+.escuro { background: var(--escura); color: #fff; }
+.contorno-escuro { background: var(--branco); color: var(--texto); border-color: var(--texto); }
+.contorno { background: var(--branco); color: var(--destaque); border-color: var(--destaque); }
+.contorno:hover, .contorno-escuro:hover { background: var(--destaque-claro); }
+.tracejado {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed #D1D5DB;
+  color: var(--texto);
+  font-weight: 400;
+}
+.discreto { background: var(--branco); color: var(--texto-fraco); border-color: var(--borda); font-weight: 400; }
+.discreto:hover { background: #FEE2E2; }
+.x {
+  border: none; background: transparent; color: var(--texto-fraco);
+  font-size: 18px; width: 30px; height: 30px; border-radius: 15px;
+}
+.x:hover { background: #FEE2E2; }
+
+/* ===================== Cabeçalho ===================== */
+.topo {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px 20px;
+  background: var(--branco);
+  border-bottom: 1px solid var(--borda);
+}
+.marca { display: flex; flex-direction: column; margin-right: 12px; align-self: center; }
+.marca strong { font-size: 17px; }
+.marca small { font-size: 11px; color: var(--texto-fraco); }
+.campo-projeto { width: 300px; }
+.campo-curto { width: 110px; }
+.acoes { margin-left: auto; display: flex; gap: 8px; }
+
+.aviso {
+  padding: 8px 20px;
+  background: #FEF3C7;
+  color: #92400E;
+  font-size: 13px;
+}
+.aviso.erro { background: #FEE2E2; color: var(--erro); }
+.aviso[hidden] { display: none; }
+
+/* ===================== Corpo ===================== */
+.corpo {
+  display: flex;
+  min-height: calc(100vh - 62px);
+}
+.lateral {
+  width: 230px;
+  flex-shrink: 0;
+  background: var(--branco);
+  border-right: 1px solid var(--borda);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rotulo-secao { font-size: 11px; font-weight: 700; color: var(--texto-fraco); padding: 0 6px; }
+.lista-perfis { display: flex; flex-direction: column; gap: 4px; }
+.item-perfil {
+  text-align: left;
+  border: none;
+  border-left: 3px solid transparent;
+  background: transparent;
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+}
+.item-perfil strong { font-size: 13px; }
+.item-perfil small { font-size: 11px; color: var(--texto-fraco); }
+.item-perfil.selecionado { background: var(--destaque-claro); border-left-color: var(--destaque); }
+.item-perfil.selecionado strong, .item-perfil.selecionado small { color: var(--destaque); }
+
+.painel { flex: 1; padding: 16px 20px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+
+.linha-perfil { display: flex; gap: 12px; align-items: flex-end; }
+.linha-perfil .cresce { flex: 1; }
+.linha-perfil .campo-curto { width: 140px; }
+
+/* ===================== Cartões ===================== */
+.cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cartao {
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cartao h2 { font-size: 14px; margin: 0 0 4px; }
+.subtitulo { font-size: 11px; color: var(--texto-fraco); margin: 0 0 6px; }
+.vazio { color: var(--texto-fraco); font-size: 12px; padding: 8px 4px; }
+
+/* Tabela de peças: 3 colunas (comprimento, quantidade, botão ×). */
+.tabela-cab, .linha-peca {
+  display: grid;
+  grid-template-columns: 1fr 80px 36px;
+  align-items: center;
+  padding: 0 4px;
+}
+.tabela-cab { font-size: 11px; color: var(--texto-fraco); padding-bottom: 4px; }
+.tabela { height: 190px; overflow-y: auto; }
+.linha-peca { min-height: 40px; border-bottom: 1px solid var(--borda); cursor: pointer; border-radius: 4px; }
+.linha-peca:hover { background: #F9FAFB; }
+.linha-peca.editando { background: var(--editando); }
+
+.chips { height: 190px; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; padding: 4px 0; }
+.chip {
+  display: inline-flex; align-items: center; gap: 2px;
+  background: var(--chip); border-radius: 15px; padding-left: 12px; height: 30px;
+}
+
+.entrada { display: flex; gap: 6px; margin-top: auto; padding-top: 10px; }
+.entrada input { flex: 1; min-width: 0; }
+.entrada .qtd { flex: 0 0 70px; }
+.dica-edicao { font-size: 11px; color: var(--texto-fraco); margin-top: 6px; display: flex; gap: 8px; align-items: center; }
+.dica-edicao button { border: none; background: none; color: var(--destaque); text-decoration: underline; padding: 0; }
+.dica-edicao[hidden] { display: none; }
+
+/* ===================== Resultado ===================== */
+.resultado-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.resumo { display: flex; gap: 16px; flex-wrap: wrap; color: var(--texto-fraco); }
+.resumo b { color: var(--texto); }
+.resumo .verde { color: var(--verde); }
+
+/* Uma linha por barra: título | desenho | "sobra 244". */
+.barra-linha {
+  display: grid;
+  grid-template-columns: 110px 1fr 90px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+}
+.barra-titulo { white-space: nowrap; color: var(--texto-fraco); }
+.barra-titulo b { color: var(--texto); }
+.barra-sobra { text-align: right; color: var(--texto-fraco); white-space: nowrap; }
+.barra-area { width: 100%; }
+.barra-desenho { display: flex; height: 26px; }
+.barra-desenho > div {
+  height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; white-space: nowrap; font-size: 12px;
+}
+/* A borda branca à direita de cada peça representa o corte (kerf). */
+.parte-peca { background: var(--peca); color: var(--peca-texto); border-right: 2px solid var(--branco); }
+.parte-sobra {
+  background: repeating-linear-gradient(135deg, var(--hachura) 0 2px, transparent 2px 6px);
+}
+.parte-perda { background: var(--perda); color: #fff; }
+.erro-peca { color: var(--erro); font-weight: 600; font-size: 13px; margin: 6px 0 0; }
+
+/* ===================== Celular (telas estreitas) ===================== */
+@media (max-width: 820px) {
+  body { font-size: 15px; padding-bottom: 72px; }   /* espaço para a barra fixa */
+  .topo { flex-wrap: wrap; padding: 10px 12px; }
+  .marca { width: 100%; }
+  .campo-projeto { width: 100%; }
+  .campo-curto { flex: 1; width: auto; }
+  /* Botões principais presos embaixo da tela, fáceis de alcançar. */
+  .acoes {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    margin: 0; padding: 10px 12px;
+    background: var(--branco); border-top: 1px solid var(--borda);
+  }
+  .acoes .botao { flex: 1; padding: 0 6px; height: 44px; }
+
+  .corpo { flex-direction: column; min-height: 0; }
+  /* A lista de perfis vira uma faixa horizontal que rola para o lado. */
+  .lateral { width: 100%; border-right: none; border-bottom: 1px solid var(--borda); padding: 10px 12px; }
+  .lista-perfis { flex-direction: row; overflow-x: auto; }
+  .item-perfil { flex-shrink: 0; border-left: none; border-bottom: 3px solid transparent; }
+  .item-perfil.selecionado { border-bottom-color: var(--destaque); }
+  .painel { padding: 12px; }
+  .linha-perfil { flex-wrap: wrap; }
+  .linha-perfil .cresce { flex-basis: 100%; }
+  .linha-perfil .campo-curto { flex: 1; }
+  .cartoes { grid-template-columns: 1fr; }
+  .tabela, .chips { height: auto; max-height: 260px; }
+  input[type="text"] { height: 42px; font-size: 16px; }  /* 16px evita zoom no iPhone */
+  .entrada .botao { height: 42px; }
+
+  /* No celular, o título e a sobra ficam em cima e o desenho embaixo. */
+  .barra-linha { grid-template-columns: 1fr auto; padding: 6px 0; }
+  .barra-area { grid-column: 1 / -1; grid-row: 2; }
+}
