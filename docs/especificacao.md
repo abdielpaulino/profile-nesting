@@ -104,7 +104,7 @@ Banco de dados, login, estoque de sobras salvo entre usos, qualquer outra
 função não listada aqui.
 
 ## 9. Etapas (todas implementadas)
-1. CLAUDE.md + especificação + aprovação.
+1. Regras do projeto + especificação + aprovação.
 2. Cálculo (`nesting.py`) + testes.
 3. Interface (`interface.py`, `main.py`).
 4. PDF (`relatorio_pdf.py`).
