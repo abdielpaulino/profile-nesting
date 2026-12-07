@@ -307,8 +307,9 @@ function desenharResultado() {
     const titulo = b.nova ? `Barra ${++numeroNova}` : "Sobra";
     // Cada parte tem largura em % do comprimento DESTA barra.
     const pct = (mm) => (mm / b.comprimento) * 100;
-    const pecas = b.pecas.map((mm) =>
-      `<div class="parte-peca" style="width:${pct(mm + b.kerf)}%" title="${formatarMm(mm)} mm"><span>${formatarMm(mm)}</span></div>`
+    // b.kerfs[i] é o kerf da peça i (a última pode ter 0, se terminar no fim).
+    const pecas = b.pecas.map((mm, i) =>
+      `<div class="parte-peca" style="width:${pct(mm + b.kerfs[i])}%" title="${formatarMm(mm)} mm"><span>${formatarMm(mm)}</span></div>`
     ).join("");
     const sobra = b.sobra_final > 0 ? `<div class="parte-sobra" style="width:${pct(b.sobra_final)}%"></div>` : "";
     const perda = b.perda_fim > 0

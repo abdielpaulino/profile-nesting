@@ -76,7 +76,7 @@ def _resultado_para_dicionario(r) -> dict:
                 "nova": b.origem == ORIGEM_NOVA,
                 "comprimento": b.comprimento,
                 "pecas": b.pecas,
-                "kerf": b.kerf,
+                "kerfs": b.kerfs_por_peca(),   # o kerf de cada peça
                 "kerf_total": b.kerf_total,
                 "perda_fim": b.perda_fim,
                 "sobra_final": b.sobra_final,

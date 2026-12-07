@@ -598,7 +598,8 @@ class PainelPerfil(ctk.CTkFrame):
 
             # Peças: retângulos azul-acinzentados com a medida escrita.
             x = x_inicio
-            for peca in barra.pecas:
+            # zip() anda nas duas listas juntas: cada peça com o seu kerf.
+            for peca, kerf in zip(barra.pecas, barra.kerfs_por_peca()):
                 w = peca * escala
                 # "- 2" deixa um respiro branco entre as peças (o corte).
                 tela.create_rectangle(x, y0, x + max(w - 2, 1), y1, fill=COR_PECA, outline="")
@@ -606,7 +607,7 @@ class PainelPerfil(ctk.CTkFrame):
                 if fonte_peca.measure(texto) + 6 <= w:
                     tela.create_text(x + w / 2, y_meio, text=texto, fill=COR_PECA_TEXTO,
                                      font=fonte_peca)
-                x += w + barra.kerf * escala
+                x += w + kerf * escala
 
             # Sobra final: listras diagonais.
             w_sobra = max(barra.sobra_final, 0) * escala

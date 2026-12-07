@@ -60,12 +60,37 @@ class Barra:
 
     @property
     def kerf_total(self) -> float:
-        """Quanto material virou pó nos cortes: um kerf por peça."""
-        return len(self.pecas) * self.kerf
+        """
+        Quanto material virou pó nos cortes.
+
+        Regra (decisão D2 da especificação): cada peça leva um kerf, mas o
+        corte nunca consome mais do que resta na barra. Exemplos com kerf 3:
+          - peça de 2000 numa sobra de 2000: não há corte, kerf 0;
+          - peça de 1999 numa sobra de 2000: a lâmina come o 1 mm que
+            sobrou, kerf 1;
+          - peça de 1000 numa barra de 6000: corte normal, kerf 3.
+        Só a ÚLTIMA peça pode ficar com kerf menor: depois dela não sobra
+        nada e nenhuma outra peça cabe.
+        """
+        resto_sem_cortes = self.comprimento_util - sum(self.pecas)
+        # min(): no máximo um kerf por peça, e no máximo o que resta.
+        # max(0, ...): nunca negativo.
+        return max(0.0, min(len(self.pecas) * self.kerf, resto_sem_cortes))
+
+    def kerfs_por_peca(self) -> list[float]:
+        """
+        O kerf de cada peça, na ordem de corte (usado nos desenhos).
+        Todas levam o kerf inteiro, menos a última, que fica com o que faltar
+        para completar o kerf_total (pode ser 0).
+        """
+        kerfs = [self.kerf] * len(self.pecas)   # [3, 3, 3] para 3 peças
+        if kerfs:
+            kerfs[-1] = max(0.0, self.kerf_total - self.kerf * (len(kerfs) - 1))
+        return kerfs
 
     @property
     def espaco_usado(self) -> float:
-        """Soma de (peça + kerf) de todas as peças desta barra."""
+        """Soma das peças mais o material gasto nos cortes."""
         return sum(self.pecas) + self.kerf_total
 
     @property
@@ -74,8 +99,12 @@ class Barra:
         return self.comprimento_util - self.espaco_usado
 
     def cabe(self, peca: float) -> bool:
-        """Responde True (sim) se a peça, mais o kerf, ainda cabe nesta barra."""
-        return peca + self.kerf <= self.sobra_final + TOLERANCIA
+        """
+        Responde True (sim) se a peça ainda cabe nesta barra.
+        Basta a PEÇA caber no que resta: o kerf depois dela é descontado só
+        se ainda sobrar material (ver kerf_total).
+        """
+        return peca <= self.sobra_final + TOLERANCIA
 
 
 # ---------------------------------------------------------------------------
@@ -127,8 +156,7 @@ class ResultadoPerfil:
         for peca in self.nao_alocadas:
             mensagens.append(
                 f"{self.nome}: a peça de {formatar_mm(peca)} mm não cabe. "
-                f"Com o kerf ela precisa de {formatar_mm(peca + self.kerf)} mm, "
-                f"mas a barra nova só tem {formatar_mm(util_nova)} mm úteis "
+                f"Ela é maior que a barra nova, que tem {formatar_mm(util_nova)} mm úteis "
                 f"({formatar_mm(self.comprimento_barra_nova)} - "
                 f"{formatar_mm(self.perda_fim)} de perda no fim)."
             )

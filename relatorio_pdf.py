@@ -259,7 +259,9 @@ class _Relatorio:
         # Desenho da barra, da esquerda para a direita.
         y_barra = self.y - ALTURA_BARRA
         x = MARGEM
-        for peca in barra.pecas:
+        # zip() anda nas duas listas juntas: cada peça com o seu kerf
+        # (a última peça pode ter kerf 0, se terminar no fim da barra).
+        for peca, kerf in zip(barra.pecas, barra.kerfs_por_peca()):
             largura = peca * escala
             self._retangulo("peca", x, y_barra, largura, ALTURA_BARRA)
             self._texto_no_meio(formatar_mm(peca), x, y_barra, largura, colors.black)
@@ -267,8 +269,8 @@ class _Relatorio:
             # Corte (kerf): linha preta grossa. A largura real do kerf
             # costuma ser pequena demais para ver, então desenhamos com
             # pelo menos 1,5 ponto de espessura.
-            largura_kerf = barra.kerf * escala
-            if barra.kerf > 0:
+            largura_kerf = kerf * escala
+            if kerf > 0:
                 c.setStrokeColor(colors.black)
                 c.setLineWidth(max(1.5, largura_kerf))
                 meio = x + largura_kerf / 2

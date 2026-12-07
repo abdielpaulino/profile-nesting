@@ -46,7 +46,9 @@ PDF para a oficina.
 
 1. `comprimento útil = comprimento da barra − perda no fim` (para barra nova e
    para sobra).
-2. Cada peça consome `comprimento da peça + kerf` dentro da barra.
+2. Cada peça consome `comprimento da peça + kerf` dentro da barra, mas o
+   corte nunca consome mais do que resta (decisão D2). Uma peça cabe se o
+   seu comprimento cabe no que resta da parte útil.
 3. Algoritmo **First Fit Decreasing (FFD)**:
    1. Expandir as peças pela quantidade (ex.: 3 × 500 vira 500, 500, 500).
    2. Ordenar as peças da maior para a menor.
@@ -64,9 +66,10 @@ PDF para a oficina.
 - Origem: **nova** ou **sobra**.
 - Comprimento da barra.
 - Peças cortadas (na ordem de corte).
-- Kerf total (`quantidade de peças × kerf`).
+- Kerf total (`quantidade de peças × kerf`, limitado ao que restou depois
+  das peças).
 - Perda no fim.
-- Sobra final (`comprimento útil − soma de (peça + kerf)`).
+- Sobra final (`comprimento útil − soma das peças − kerf total`).
 
 ### 4.2 Resumo por perfil
 - Quantidade de barras novas usadas.
@@ -127,9 +130,17 @@ função não listada aqui.
 - **D1 — Ordem das sobras:** as sobras são testadas da **menor para a
   maior**. Assim, cada peça vai para a menor sobra em que cabe, e as sobras
   grandes ficam livres para peças grandes.
-- **D2 — Kerf na última peça:** o kerf é descontado em **toda** peça,
-  inclusive na última da barra. É mais simples e fica a favor da segurança:
-  o programa nunca promete uma peça que não cabe.
+- **D2 — Kerf na última peça (revisada):** o corte consome o kerf, mas
+  nunca mais do que resta na barra.
+  - Peça de 2000 numa sobra de 2000: não há corte, kerf 0, sobra final 0.
+  - Peça de 1999 numa sobra de 2000 (kerf 3): a lâmina consome o 1 mm que
+    resta; kerf 1, sobra final 0.
+  - Entre duas peças o kerf continua valendo inteiro: 3000 + 2997 cabem em
+    6000 (3000 + 3 + 2997).
+  - Com perda no fim, uma peça que termina exatamente no fim da parte útil
+    cabe; o corte que a separa da perda cai dentro da perda.
+  (A primeira versão descontava o kerf inteiro em toda peça, e uma peça do
+  tamanho exato da sobra era recusada.)
 - **D3 — Comparação de nomes de perfil** (importação CSV, etapa 6): ignora
   maiúsculas/minúsculas e espaços nas pontas ("tubo 20x20" = "Tubo 20x20 ").
 - **D4 — Barra nova padrão:** cada aba nova começa com 6000 mm preenchido

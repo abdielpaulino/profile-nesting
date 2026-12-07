@@ -83,12 +83,61 @@ def test_kerf_impede_peca_que_caberia_sem_ele():
     assert com_kerf.barras_novas_usadas == 2
 
 
-def test_kerf_conta_na_ultima_peca():
-    # Decisão D2: o kerf é descontado em toda peça, inclusive na última.
-    # Peça de 6000 numa barra de 6000 precisa de 6003: não cabe.
+def test_peca_do_tamanho_exato_da_sobra_nao_tem_corte():
+    # Decisão D2: peça de 2000 numa sobra de 2000 usa a sobra inteira,
+    # sem corte, então não há kerf.
+    res = calcular_perfil("Tubo", 6000, [2000], [(2000, 1)], kerf=3)
+
+    assert res.nao_alocadas == []
+    assert res.sobras_usadas == 1
+    barra = res.barras[0]
+    assert barra.kerf_total == 0
+    assert barra.sobra_final == 0
+    assert barra.kerfs_por_peca() == [0]
+
+
+def test_peca_do_tamanho_exato_da_barra_nova():
     res = calcular_perfil("Tubo", 6000, [], [(6000, 1)], kerf=3)
 
-    assert res.nao_alocadas == [6000]
+    assert res.nao_alocadas == []
+    assert res.barras[0].kerf_total == 0
+
+
+def test_resto_menor_que_kerf_e_consumido_pela_lamina():
+    # 1999 numa sobra de 2000: sobra 1 mm, menor que o kerf de 3.
+    # A lâmina come esse 1 mm: kerf 1 e sobra final 0.
+    res = calcular_perfil("Tubo", 6000, [2000], [(1999, 1)], kerf=3)
+
+    barra = res.barras[0]
+    assert barra.kerf_total == 1
+    assert barra.sobra_final == 0
+
+
+def test_kerf_entre_pecas_continua_valendo():
+    # 3000 + 2997 = 5997: o corte entre as duas (3 mm) completa os 6000,
+    # e a segunda peça termina no fim da barra (sem corte depois dela).
+    res = calcular_perfil("Tubo", 6000, [], [(3000, 1), (2997, 1)], kerf=3)
+
+    assert res.barras_novas_usadas == 1
+    barra = res.barras[0]
+    assert barra.kerfs_por_peca() == [3, 0]
+    assert barra.sobra_final == 0
+
+
+def test_kerf_normal_quando_sobra_material():
+    res = calcular_perfil("Tubo", 6000, [], [(1000, 2)], kerf=3)
+
+    assert res.barras[0].kerfs_por_peca() == [3, 3]
+    assert res.barras[0].kerf_total == 6
+
+
+def test_peca_do_tamanho_util_com_perda_no_fim():
+    # Sobra de 2400 com perda 400: útil 2000. A peça de 2000 cabe; o corte
+    # que a separa da perda cai dentro da perda (que já é descartada).
+    res = calcular_perfil("Tubo", 6000, [2400], [(2000, 1)], kerf=3, perda_fim=400)
+
+    assert res.sobras_usadas == 1
+    assert res.barras[0].sobra_final == 0
 
 
 def test_peca_que_cabe_exatamente():
